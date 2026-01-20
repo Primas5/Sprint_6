@@ -11,6 +11,7 @@ from helpers import *
 @allure.description('')
 class TestOrderPage:
 
+    @allure.title('Проверка оформления заказа')
     @pytest.mark.parametrize('num', [0, 1])
     def test_first_order_button(self, num, driver):
         # создай объект класса главной страницы приложения
