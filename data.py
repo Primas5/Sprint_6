@@ -24,3 +24,7 @@ class DATA:
         7:'Да, обязательно. Всем самокатов! И Москве, и Московской области.'
     }
 
+    DATA_EXPECTED_DZEN_TITLE = "Дзен — главная новостная информационная платформа, которая помогает миллионам людей узнавать, что происходит в мире."
+    DATA_EXPECTED_DZEN_URL = "dzen.ru"
+    DATA_EXPECTED_AFTER_ORDER_TEXT = "Заказ оформлен"
+    DATA_EXPECTED_AFTER_CLICK_SCOOTER_URL = "https://qa-scooter.praktikum-services.ru/"
