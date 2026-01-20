@@ -1,14 +1,9 @@
 import allure
 
-from selenium.webdriver.support import expected_conditions
-from selenium.webdriver.support.wait import WebDriverWait
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.common.action_chains import ActionChains
-
 from locators import OrderFirstPageLocators,OrderSecondPageLocators,ConfirmOrderMadalWindowLocators,CurentOrderMadalWindowLocators
-from helpers import *
+from pages.base_page import BasePage
 
-class OrderPage:
+class OrderPage(BasePage):
     # создай локатор для поля «Учебный тренажер» в профиле пользователя
     enter_first_name_field = OrderFirstPageLocators.ENTER_FIRST_NAME_FIELD
     enter_last_name_field = OrderFirstPageLocators.ENTER_LAST_NAME_FIELD
@@ -33,45 +28,33 @@ class OrderPage:
     order_number_text = CurentOrderMadalWindowLocators.ORDER_NUMBER_TEXT
     view_status_button = CurentOrderMadalWindowLocators.VIEW_STATUS_BUTTON
 
-    @allure.step('Инициализируем драйвер')
-    def __init__(self, driver):
-        self.driver = driver
+    @allure.step('Заполняем первый шаг формы заказа')
+    def fill_first_step(self, first_name, last_name, adress, phone):
+        self.wait_for_element_visible(self.enter_first_name_field)
+        self.send_text(self.enter_first_name_field, first_name)
+        self.send_text(self.enter_last_name_field, last_name)
+        self.send_text(self.enter_adress_field, adress)
+        self.click_of_dropdown_element(self.select_subway_field, self.subway_field_text)
+        self.send_text(self.enter_phone_number_field, phone)
+        self.click_element(self.next_button)
 
-    @allure.step('Ждём когда элемент станет кликабельным')
-    def wait_for_element_clickable(self, element):
-        WebDriverWait(self.driver, 3).until(expected_conditions.element_to_be_clickable(element))
+    @allure.step('Заполняем второй шаг формы заказа')
+    def fill_second_step(self, comment):
+        self.click_of_dropdown_element(self.date_picker_destination_date_field, self.day_destination_date)
+        self.click_of_dropdown_element(self.dropdown_rent_days_field, self.rent_days)
+        self.click_element(self.colour)
+        self.send_text(self.enter_comment_field, comment)
+        self.click_element(self.order_button)
 
-    @allure.step('Ждём когда элемент станет видимым')
-    def wait_for_element_visible(self, element):
-        WebDriverWait(self.driver, 3).until(expected_conditions.visibility_of_element_located(element))
+    @allure.step('Подтверждаем заказ')
+    def confirm_order(self):
+        self.wait_for_element_visible(self.yes_button)
+        self.click_element(self.yes_button)
 
-    @allure.step('Ждём когда элемент пропадёт')
-    def wait_for_element_invisible(self, element):
-        WebDriverWait(self.driver, 10).until(expected_conditions.invisibility_of_element_located(element))
+    @allure.step('Получаем текст подтверждения заказа')
+    def get_order_confirmation_text(self):
+        return self.get_text(self.order_number_text)
 
-    @allure.step('Наводимся и кликаем на элемент')
-    def click_element(self, element):
-        current_element = self.driver.find_element(*element)
-        current_element.location_once_scrolled_into_view
-        actions = ActionChains(self.driver)
-        actions.move_to_element(current_element).click().perform()
-    
-    @allure.step('Наводимся и кликаем на элемент и выбераем нужный из dropdown')
-    def click_of_dropdown_element(self, element, text):
-        current_element = self.driver.find_element(*element)
-        current_element.location_once_scrolled_into_view
-        actions = ActionChains(self.driver)
-        actions.move_to_element(current_element).click().perform()
-
-        current_text = self.driver.find_element(*text)
-        current_text.location_once_scrolled_into_view
-        actions = ActionChains(self.driver)
-        actions.move_to_element(current_text).click().perform()
-    
-    @allure.step('Получаем текст элемента')
-    def get_text(self, element):
-        return self.driver.find_element(*element).text
-    
-    @allure.step('Отправляем текст в элемент')
-    def send_text(self, element, text):
-        return self.driver.find_element(*element).send_keys(text)
+    @allure.step('Просматриваем статус заказа')
+    def view_order_status(self):
+        self.click_element(self.view_status_button)

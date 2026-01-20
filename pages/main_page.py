@@ -1,15 +1,12 @@
 import allure
 
-from selenium.webdriver.support import expected_conditions
-from selenium.webdriver.support.wait import WebDriverWait
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.common.action_chains import ActionChains
-
 from locators import StarterPageLocators
-from helpers import *
+from pages.base_page import BasePage
+from data import DATA
+from urls import Urls
 
 # класс главной страницы
-class MainPage:
+class MainPage(BasePage):
     scooter_image = StarterPageLocators.SCOOTER_IMAGE
     yandex_image = StarterPageLocators.YANDEX_IMAGE
 
@@ -38,40 +35,29 @@ class MainPage:
         0 : StarterPageLocators.FIRST_ORDER_BUTTON,
         1 : StarterPageLocators.SECOND_ORDER_BUTTON
     }
-    
+
     status_button = StarterPageLocators.STATUS_BUTTON
 
-    @allure.step('Инициализируем драйвер')
-    def __init__(self, driver):
-        self.driver = driver
+    @allure.step('Ждём загрузки главной страницы')
+    def wait_for_main_page_load(self):
+        self.wait_for_element_visible(self.scooter_image)
 
-    @allure.step('Ждём когда элемент станет кликабельным')
-    def wait_for_element_clickable(self, element):
-        WebDriverWait(self.driver, 3).until(expected_conditions.element_to_be_clickable(element))
+    @allure.step('Получаем текст ответа на вопрос')
+    def get_answer_text(self, num):
+        self.wait_for_element_clickable(self.questions[num])
+        self.click_element(self.questions[num])
+        self.wait_for_element_visible(self.answers[num])
+        return self.get_text(self.answers[num])
 
-    @allure.step('Ждём когда элемент станет видимым')
-    def wait_for_element_visible(self, element):
-        WebDriverWait(self.driver, 3).until(expected_conditions.visibility_of_element_located(element))
+    @allure.step('Кликаем на изображение Яндекса')
+    def click_yandex_image(self):
+        self.click_element(self.yandex_image)
 
-    @allure.step('Ждём когда элемент пропадёт')
-    def wait_for_element_invisible(self, element):
-        WebDriverWait(self.driver, 10).until(expected_conditions.invisibility_of_element_located(element))
+    @allure.step('Кликаем на кнопку заказа')
+    def click_order_button(self, num):
+        self.wait_for_element_clickable(self.order_buttons[num])
+        self.click_element(self.order_buttons[num])
 
-    @allure.step('Ждём количество открытых окон')
-    def wait_for_number_of_windows_to_be(self, element):
-        WebDriverWait(self.driver, 10).until(expected_conditions.number_of_windows_to_be(element))
-
-    @allure.step('Ждём конкретно окно')
-    def wait_for_title_is(self, element):
-        WebDriverWait(self.driver, 30).until(expected_conditions.title_is(element))
-
-    @allure.step('Наводимся и кликаем на элемент')
-    def click_element(self, element):
-        current_element = self.driver.find_element(*element)
-        current_element.location_once_scrolled_into_view
-        actions = ActionChains(self.driver)
-        actions.move_to_element(current_element).click().perform()
-    
-    @allure.step('Получаем текст элемента')
-    def get_text(self, element):
-        return self.driver.find_element(*element).text
+    @allure.step('Переходим по ссылке на главную страницу')
+    def open_test_url(self):
+        self.open_url(Urls.START_URL)
